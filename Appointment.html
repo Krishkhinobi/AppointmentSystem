@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment & Queue Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 32px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.1;
+        }
+
+        .login-logo {
+            font-size: 40px;
+            margin-bottom: 16px;
+            color: var(--white);
+        }
+
+        .login-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 32px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--light);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--gray);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--secondary) 0%, #0ea271 100%);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Admin Panel */
+        .app-header {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 20px;
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            padding: 8px 20px;
+            background: var(--light);
+            color: var(--danger);
+            border: 2px solid var(--danger);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-logout:hover {
+            background: var(--danger);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 24px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            padding: 24px 24px 0;
+            margin-bottom: 16px;
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 16px;
+        }
+
+        .card-body {
+            padding: 0 24px 24px;
+        }
+
+        /* Booking Section */
+        .booking-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .client-input {
+            padding: 16px;
+            background: var(--light);
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius);
+            font-size: 16px;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .client-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--gray-light);
+            margin: 24px 0;
+        }
+
+        /* Slots Grid */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .slot-item {
+            padding: 16px;
+            background: var(--light);
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .slot-item.selected {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-color: var(--primary);
+            color: var(--white);
+        }
+
+        .slot-item.selected .slot-time {
+            color: var(--white);
+        }
+
+        .slot-time {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .slot-status {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .slot-item.selected .slot-status {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Queue Display */
+        .queue-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .queue-item {
+            padding: 20px;
+            background: var(--light);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .queue-item:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow);
+        }
+
+        .queue-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .queue-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .queue-time {
+            font-size: 14px;
+            color: var(--gray);
+            background: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .queue-client {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            background: linear-gradient(135deg, var(--dark) 0%, #0f172a 100%);
+            color: var(--white);
+            border-radius: var(--radius-lg);
+        }
+
+        .admin-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-header-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 16px;
+        }
+
+        .admin-content {
+            padding: 24px;
+        }
+
+        /* Slots Table */
+        .slots-table-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .slots-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .slots-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .slots-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slots-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .slot-time-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .btn-remove {
+            padding: 6px 12px;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-remove:hover {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .form-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--white);
+        }
+
+        .form-section h3 i {
+            color: var(--secondary);
+        }
+
+        .admin-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius);
+            color: var(--white);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .admin-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .admin-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-add-slot {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--secondary) 0%, #0ea271 100%);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-add-slot:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-remove-slot {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-remove-slot:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-action {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        /* Messages */
+        .message {
+            padding: 16px;
+            border-radius: var(--radius);
+            margin-top: 16px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border-left: 4px solid var(--secondary);
+            display: block;
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border-left: 4px solid var(--danger);
+            display: block;
+        }
+
+        .message.info {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            border-left: 4px solid var(--primary);
+            display: block;
+        }
+
+        /* No Data */
+        .no-data {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--gray);
+            font-style: italic;
+            display: none;
+        }
+
+        .no-data i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--white);
+            margin: 40px auto;
+            max-width: 600px;
+            max-height: 80vh;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: modalSlideUp 0.3s ease;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            background: var(--primary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: var(--white);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 32px;
+            max-height: calc(80vh - 88px);
+            overflow-y: auto;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            padding: 12px 24px;
+            z-index: 1000;
+        }
+
+        .status-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            background: var(--light);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+        }
+
+        .status-badge.success {
+            background: linear-gradient(135deg, var(--secondary) 0%, #0ea271 100%);
+            color: var(--white);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .right-column {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 16px;
+                height: 60px;
+            }
+            
+            .brand-text h1 {
+                font-size: 16px;
+            }
+            
+            .brand-text p {
+                font-size: 11px;
+            }
+            
+            .main-content {
+                padding: 0 16px;
+                margin: 16px auto;
+            }
+            
+            .slots-grid {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            }
+            
+            .modal-content {
+                margin: 20px;
+                width: calc(100% - 40px);
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-content {
+                flex-direction: column;
+                gap: 8px;
+                align-items: stretch;
+            }
+            
+            .status-item {
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 20px;
+            }
+            
+            .login-header {
+                padding: 24px 16px;
+            }
+            
+            .login-form {
+                padding: 24px 16px;
+            }
+            
+            .card-header, .card-body {
+                padding: 20px 16px;
+            }
+            
+            .slots-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Help Text */
+        .help-text {
+            display: block;
+            margin-top: 6px;
+            color: var(--gray);
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Focus Styles */
+        *:focus {
+            outline: none;
+        }
+
+        .focus-visible:focus-visible {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Selection */
+        ::selection {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-screen">
+            <div class="login-container">
+                <div class="login-header">
+                    <div class="login-logo">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h1>Appointment System</h1>
+                    <p class="login-subtitle">Secure Login Required</p>
+                </div>
+                <div class="login-form">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="username" class="form-input" placeholder="Enter your username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="Enter your password">
+                    </div>
+                    <button id="loginBtn" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Sign In
+                    </button>
+                    <div id="loginMessage" class="message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="screen">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h1>Appointment Management</h1>
+                        <p>Queue & Scheduling System</p>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="currentUser">Admin</span>
+                    <button id="logoutBtn" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Left Column: Booking Section -->
+            <div class="left-column">
+                <!-- Book Appointment Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>
+                            <div class="card-header-icon">
+                                <i class="fas fa-calendar-plus"></i>
+                            </div>
+                            Book New Appointment
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="booking-section">
+                            <div class="section-title">
+                                <i class="fas fa-user-circle"></i>
+                                Customer Information
+                            </div>
+                            <input type="text" id="clientName" class="client-input" placeholder="Enter customer full name">
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="booking-section">
+                            <div class="section-title">
+                                <i class="fas fa-clock"></i>
+                                Select Time Slot
+                            </div>
+                            <div id="availableSlots" class="slots-grid">
+                                <!-- Slots will be populated by JavaScript -->
+                            </div>
+                            <div id="noSlotsMessage" class="no-data">
+                                <i class="fas fa-calendar-times"></i>
+                                <p>No available slots for booking</p>
+                                <p class="help-text">Add more slots from the admin panel</p>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="booking-section">
+                            <button id="bookAppointmentBtn" class="btn-login">
+                                <i class="fas fa-calendar-check"></i>
+                                Confirm Appointment
+                            </button>
+                            <div id="appointmentMessage" class="message"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Queue Display Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>
+                            <div class="card-header-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            Real-time Queue
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="queueList" class="queue-list">
+                            <!-- Queue items will be populated by JavaScript -->
+                        </div>
+                        <div id="emptyQueueMessage" class="no-data">
+                            <i class="fas fa-user-clock"></i>
+                            <p>Queue is currently empty</p>
+                            <p class="help-text">Book appointments to see them here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Admin Panel -->
+            <div class="right-column">
+                <div class="card admin-panel">
+                    <div class="admin-header">
+                        <h2>
+                            <div class="admin-header-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            Admin Controls
+                        </h2>
+                    </div>
+                    <div class="admin-content">
+                        <!-- Available Slots Table -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-list"></i> Available Slots</h3>
+                            <div class="slots-table-wrapper">
+                                <table class="slots-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Time Slot</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="slotsTableBody">
+                                        <!-- Slots will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                                <div id="emptySlotsTable" class="no-data">
+                                    <i class="fas fa-clock"></i>
+                                    <p>No slots available</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add Slot Section -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-plus-circle"></i> Add New Slot</h3>
+                            <input type="text" id="newSlotTime" class="admin-input" placeholder="Format: 09:00 AM">
+                            <small class="help-text">Business hours: 9:00 AM - 8:00 PM</small>
+                            <button id="addSlotBtn" class="btn-add-slot">
+                                <i class="fas fa-plus"></i>
+                                Add Time Slot
+                            </button>
+                            <div id="addSlotResult" class="message"></div>
+                        </div>
+
+                        <!-- Remove Slot Section -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-trash-alt"></i> Remove Slot</h3>
+                            <select id="removeSlotSelect" class="admin-input">
+                                <option value="">Select a slot to remove</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                            <button id="removeSlotBtn" class="btn-remove-slot">
+                                <i class="fas fa-trash"></i>
+                                Remove Selected Slot
+                            </button>
+                            <div id="removeSlotResult" class="message"></div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                            <div class="quick-actions">
+                                <button id="viewAllSlotsBtn" class="btn-action">
+                                    <i class="fas fa-list-alt"></i>
+                                    All Slots
+                                </button>
+                                <button id="viewFullQueueBtn" class="btn-action">
+                                    <i class="fas fa-users"></i>
+                                    Full Queue
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <div id="allSlotsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-list-alt"></i> All Available Slots</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="allSlotsList" class="slots-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="fullQueueModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-users"></i> Complete Queue</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="fullQueueList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-content">
+                <div class="status-item">
+                    <span id="statusMessage" class="status-badge">
+                        <i class="fas fa-info-circle"></i>
+                        Ready
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="status-badge primary">
+                        <i class="fas fa-clock"></i>
+                        Slots: <span id="slotCount">0</span>
+                    </span>
+                    <span class="status-badge success">
+                        <i class="fas fa-users"></i>
+                        Queue: <span id="queueCount">0</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AppointmentSystem {
+            constructor() {
+                this.slots = ["09:00 AM", "10:00 AM", "11:00 AM", "01:00 PM", "02:00 PM", 
+                             "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"];
+                this.queue = [];
+                this.selectedSlot = null;
+                this.currentUser = null;
+                
+                this.init();
+            }
+
+            init() {
+                // Login functionality
+                document.getElementById('loginBtn').addEventListener('click', () => this.login());
+                document.getElementById('password').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.login();
+                });
+
+                // Appointment booking
+                document.getElementById('bookAppointmentBtn').addEventListener('click', () => this.bookAppointment());
+                
+                // Slot management
+                document.getElementById('addSlotBtn').addEventListener('click', () => this.addSlot());
+                document.getElementById('removeSlotBtn').addEventListener('click', () => this.removeSlot());
+                
+                // Quick actions
+                document.getElementById('viewAllSlotsBtn').addEventListener('click', () => this.viewAllSlots());
+                document.getElementById('viewFullQueueBtn').addEventListener('click', () => this.viewFullQueue());
+                
+                // Logout
+                document.getElementById('logoutBtn').addEventListener('click', () => this.logout());
+                
+                // Close modals
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.target.closest('.modal').style.display = 'none';
+                    });
+                });
+                
+                // Click outside modal to close
+                window.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('modal')) {
+                        e.target.style.display = 'none';
+                    }
+                });
+                
+                // Slot selection
+                document.addEventListener('click', (e) => {
+                    const slotItem = e.target.closest('.slot-item');
+                    if (slotItem) {
+                        const slot = slotItem.dataset.slot;
+                        if (slot) this.selectSlot(slot);
+                    }
+                });
+                
+                // Initialize UI
+                this.updateUI();
+            }
+
+            // Utility functions
+            timeToMinutes(timeStr) {
+                const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+                if (!match) return null;
+                
+                let hour = parseInt(match[1]);
+                const minute = parseInt(match[2]);
+                const period = match[3].toUpperCase();
+                
+                if (period === 'PM' && hour !== 12) hour += 12;
+                if (period === 'AM' && hour === 12) hour = 0;
+                
+                return hour * 60 + minute;
+            }
+
+            isValidTimeFormat(timeStr) {
+                const pattern = /^(1[0-2]|0?[1-9]):([0-5][0-9])\s*(AM|PM)$/i;
+                return pattern.test(timeStr.trim());
+            }
+
+            isTimeBetween9amAnd8pm(timeStr) {
+                const minutes = this.timeToMinutes(timeStr);
+                if (minutes === null) return false;
+                return minutes >= 540 && minutes <= 1200;
+            }
+
+            showMessage(message, type, elementId) {
+                const element = document.getElementById(elementId);
+                element.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    ${message}
+                `;
+                element.className = `message ${type}`;
+                element.style.display = 'block';
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    element.style.display = 'none';
+                }, 5000);
+            }
+
+            updateStatus(message) {
+                document.getElementById('statusMessage').innerHTML = `
+                    <i class="fas fa-info-circle"></i>
+                    ${message}
+                `;
+                document.getElementById('slotCount').textContent = this.slots.length;
+                document.getElementById('queueCount').textContent = this.queue.length;
+            }
+
+            // Login system
+            login() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                
+                if (!username || !password) {
+                    this.showMessage('Please enter both username and password', 'error', 'loginMessage');
+                    return;
+                }
+                
+                // Check credentials
+                if (username === 'admin' && password === 'admin1') {
+                    this.currentUser = username;
+                    
+                    // Animate login transition
+                    document.getElementById('loginBtn').innerHTML = '<div class="loading"></div>';
+                    
+                    setTimeout(() => {
+                        document.getElementById('loginScreen').classList.remove('active');
+                        document.getElementById('adminPanel').classList.add('active');
+                        document.getElementById('currentUser').textContent = username;
+                        this.showMessage('Login successful! Welcome back!', 'success', 'loginMessage');
+                        this.updateStatus('System ready');
+                        
+                        // Reset login button
+                        document.getElementById('loginBtn').innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+                        
+                        // Clear login form
+                        document.getElementById('username').value = '';
+                        document.getElementById('password').value = '';
+                    }, 800);
+                } else {
+                    this.showMessage('Invalid username or password!', 'error', 'loginMessage');
+                }
+            }
+
+            logout() {
+                // Animate logout
+                document.getElementById('logoutBtn').innerHTML = '<div class="loading"></div>';
+                
+                setTimeout(() => {
+                    this.currentUser = null;
+                    document.getElementById('adminPanel').classList.remove('active');
+                    document.getElementById('loginScreen').classList.add('active');
+                    this.showMessage('Logged out successfully!', 'success', 'loginMessage');
+                    this.updateStatus('Logged out');
+                    
+                    // Reset logout button
+                    document.getElementById('logoutBtn').innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
+                }, 800);
+            }
+
+            // Slot selection
+            selectSlot(slot) {
+                if (this.selectedSlot === slot) {
+                    this.selectedSlot = null;
+                } else {
+                    this.selectedSlot = slot;
+                }
+                this.renderSlots();
+                this.updateStatus(this.selectedSlot ? `Selected: ${this.selectedSlot}` : 'Ready to book');
+            }
+
+            // Appointment booking
+            bookAppointment() {
+                const clientName = document.getElementById('clientName').value.trim();
+                
+                if (!clientName) {
+                    this.showMessage('Please enter customer name', 'error', 'appointmentMessage');
+                    return;
+                }
+                
+                if (this.slots.length === 0) {
+                    this.showMessage('No slots available for booking', 'error', 'appointmentMessage');
+                    return;
+                }
+                
+                if (!this.selectedSlot) {
+                    this.showMessage('Please select a time slot', 'error', 'appointmentMessage');
+                    return;
+                }
+                
+                const slotIndex = this.slots.indexOf(this.selectedSlot);
+                if (slotIndex === -1) {
+                    this.showMessage('Selected slot is no longer available', 'error', 'appointmentMessage');
+                    return;
+                }
+                
+                // Create new appointment
+                const newAppointment = {
+                    clientName: clientName,
+                    timeSlot: this.selectedSlot,
+                    queueNumber: this.queue.length + 1
+                };
+                
+                // Update data
+                this.queue.push(newAppointment);
+                this.slots.splice(slotIndex, 1);
+                
+                // Update UI
+                this.selectedSlot = null;
+                document.getElementById('clientName').value = '';
+                this.updateUI();
+                
+                // Show success message with animation
+                const message = `Appointment booked for <strong>${clientName}</strong><br>
+                                <small>Time: ${newAppointment.timeSlot} | Queue: #${newAppointment.queueNumber}</small>`;
+                this.showMessage(message, 'success', 'appointmentMessage');
+                this.updateStatus(`Appointment #${newAppointment.queueNumber} confirmed`);
+            }
+
+            // Slot management
+            addSlot() {
+                const newSlotInput = document.getElementById('newSlotTime');
+                const newSlot = newSlotInput.value.trim();
+                
+                if (!newSlot) {
+                    this.showMessage('Please enter a time slot', 'error', 'addSlotResult');
+                    return;
+                }
+                
+                if (!this.isValidTimeFormat(newSlot)) {
+                    this.showMessage('Invalid format! Use: HH:MM AM/PM', 'error', 'addSlotResult');
+                    return;
+                }
+                
+                if (!this.isTimeBetween9amAnd8pm(newSlot)) {
+                    this.showMessage('Time must be between 9:00 AM and 8:00 PM', 'error', 'addSlotResult');
+                    return;
+                }
+                
+                const slotUpper = newSlot.toUpperCase();
+                if (this.slots.some(slot => slot.toUpperCase() === slotUpper)) {
+                    this.showMessage('This time slot already exists', 'error', 'addSlotResult');
+                    return;
+                }
+                
+                // Add slot and sort
+                this.slots.push(newSlot);
+                this.slots.sort((a, b) => this.timeToMinutes(a) - this.timeToMinutes(b));
+                
+                // Update UI
+                newSlotInput.value = '';
+                this.updateUI();
+                
+                this.showMessage(`Slot ${newSlot} added successfully`, 'success', 'addSlotResult');
+                this.updateStatus('New slot added');
+            }
+
+            removeSlot() {
+                const select = document.getElementById('removeSlotSelect');
+                const selectedSlot = select.value;
+                
+                if (!selectedSlot) {
+                    this.showMessage('Please select a slot to remove', 'error', 'removeSlotResult');
+                    return;
+                }
+                
+                const slotIndex = this.slots.indexOf(selectedSlot);
+                if (slotIndex === -1) {
+                    this.showMessage('Selected slot not found', 'error', 'removeSlotResult');
+                    return;
+                }
+                
+                // Remove slot
+                this.slots.splice(slotIndex, 1);
+                if (this.selectedSlot === selectedSlot) {
+                    this.selectedSlot = null;
+                }
+                
+                // Update UI
+                this.updateUI();
+                
+                this.showMessage(`Slot ${selectedSlot} removed`, 'success', 'removeSlotResult');
+                this.updateStatus('Slot removed');
+            }
+
+            // View functions
+            viewAllSlots() {
+                const modal = document.getElementById('allSlotsModal');
+                const content = document.getElementById('allSlotsList');
+                
+                content.innerHTML = '';
+                
+                if (this.slots.length === 0) {
+                    content.innerHTML = '<div class="no-data"><i class="fas fa-clock"></i><p>No slots available</p></div>';
+                } else {
+                    this.slots.forEach(slot => {
+                        const slotElement = document.createElement('div');
+                        slotElement.className = 'slot-item';
+                        slotElement.dataset.slot = slot;
+                        slotElement.innerHTML = `
+                            <div class="slot-time">${slot}</div>
+                            <div class="slot-status">Available</div>
+                        `;
+                        content.appendChild(slotElement);
+                    });
+                }
+                
+                modal.style.display = 'block';
+            }
+
+            viewFullQueue() {
+                const modal = document.getElementById('fullQueueModal');
+                const content = document.getElementById('fullQueueList');
+                
+                content.innerHTML = '';
+                
+                if (this.queue.length === 0) {
+                    content.innerHTML = '<div class="no-data"><i class="fas fa-user-clock"></i><p>Queue is empty</p></div>';
+                } else {
+                    this.queue.forEach(appointment => {
+                        const item = document.createElement('div');
+                        item.className = 'queue-item';
+                        item.innerHTML = `
+                            <div class="queue-header">
+                                <div class="queue-number">#${appointment.queueNumber}</div>
+                                <div class="queue-time"><i class="far fa-clock"></i> ${appointment.timeSlot}</div>
+                            </div>
+                            <div class="queue-client">${appointment.clientName}</div>
+                        `;
+                        content.appendChild(item);
+                    });
+                }
+                
+                modal.style.display = 'block';
+            }
+
+            // UI rendering
+            renderSlots() {
+                const slotsContainer = document.getElementById('availableSlots');
+                const noSlotsMessage = document.getElementById('noSlotsMessage');
+                
+                slotsContainer.innerHTML = '';
+                
+                if (this.slots.length === 0) {
+                    noSlotsMessage.style.display = 'block';
+                    return;
+                }
+                
+                noSlotsMessage.style.display = 'none';
+                
+                // Show first 6 slots
+                const slotsToShow = this.slots.slice(0, 6);
+                
+                slotsToShow.forEach(slot => {
+                    const slotElement = document.createElement('div');
+                    slotElement.className = 'slot-item';
+                    if (slot === this.selectedSlot) {
+                        slotElement.classList.add('selected');
+                    }
+                    slotElement.dataset.slot = slot;
+                    slotElement.innerHTML = `
+                        <div class="slot-time">${slot}</div>
+                        <div class="slot-status">${slot === this.selectedSlot ? 'Selected' : 'Available'}</div>
+                    `;
+                    slotsContainer.appendChild(slotElement);
+                });
+                
+                if (this.slots.length > 6) {
+                    const moreElement = document.createElement('div');
+                    moreElement.className = 'slot-item';
+                    moreElement.innerHTML = `
+                        <div class="slot-time"><i class="fas fa-ellipsis-h"></i></div>
+                        <div class="slot-status">${this.slots.length - 6} more</div>
+                    `;
+                    slotsContainer.appendChild(moreElement);
+                }
+            }
+
+            renderQueue() {
+                const queueContainer = document.getElementById('queueList');
+                const emptyQueueMessage = document.getElementById('emptyQueueMessage');
+                
+                queueContainer.innerHTML = '';
+                
+                if (this.queue.length === 0) {
+                    emptyQueueMessage.style.display = 'block';
+                    return;
+                }
+                
+                emptyQueueMessage.style.display = 'none';
+                
+                // Show last 5 queue items (most recent first)
+                const queueToShow = this.queue.slice(-5).reverse();
+                
+                queueToShow.forEach(appointment => {
+                    const item = document.createElement('div');
+                    item.className = 'queue-item';
+                    item.innerHTML = `
+                        <div class="queue-header">
+                            <div class="queue-number">#${appointment.queueNumber}</div>
+                            <div class="queue-time"><i class="far fa-clock"></i> ${appointment.timeSlot}</div>
+                        </div>
+                        <div class="queue-client">${appointment.clientName}</div>
+                    `;
+                    queueContainer.appendChild(item);
+                });
+            }
+
+            renderSlotsTable() {
+                const tableBody = document.getElementById('slotsTableBody');
+                const emptySlotsTable = document.getElementById('emptySlotsTable');
+                const removeSlotSelect = document.getElementById('removeSlotSelect');
+                
+                tableBody.innerHTML = '';
+                removeSlotSelect.innerHTML = '<option value="">Select a slot to remove</option>';
+                
+                if (this.slots.length === 0) {
+                    emptySlotsTable.style.display = 'block';
+                    return;
+                }
+                
+                emptySlotsTable.style.display = 'none';
+                
+                this.slots.forEach(slot => {
+                    // Add to table
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="slot-time-cell">
+                                <i class="fas fa-clock"></i>
+                                ${slot}
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn-remove remove-slot-row" data-slot="${slot}">
+                                <i class="fas fa-trash"></i>
+                                Remove
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                    
+                    // Add to remove dropdown
+                    const option = document.createElement('option');
+                    option.value = slot;
+                    option.textContent = slot;
+                    removeSlotSelect.appendChild(option);
+                });
+                
+                // Add event listeners for table remove buttons
+                document.querySelectorAll('.remove-slot-row').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const slot = e.target.closest('button').dataset.slot;
+                        if (confirm(`Remove slot "${slot}"?`)) {
+                            const slotIndex = this.slots.indexOf(slot);
+                            if (slotIndex !== -1) {
+                                this.slots.splice(slotIndex, 1);
+                                if (this.selectedSlot === slot) {
+                                    this.selectedSlot = null;
+                                }
+                                this.updateUI();
+                                this.showMessage(`Slot "${slot}" removed`, 'success', 'removeSlotResult');
+                                this.updateStatus('Slot removed');
+                            }
+                        }
+                    });
+                });
+            }
+
+            updateUI() {
+                this.renderSlots();
+                this.renderQueue();
+                this.renderSlotsTable();
+                this.updateStatus('System ready');
+            }
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new AppointmentSystem();
+            
+            // Add some interactive effects
+            const inputs = document.querySelectorAll('.form-input, .client-input, .admin-input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focus-visible');
+                });
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('focus-visible');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
